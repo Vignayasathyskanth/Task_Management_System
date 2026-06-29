@@ -1,0 +1,25 @@
+<div class="card task-card border-0 shadow-sm mb-3" data-task-id="{{ task.pk }}">
+    <div class="card-body p-3">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <h6 class="card-title mb-0">
+                <a href="{% url 'tasks:task_update' task.pk %}" class="text-decoration-none text-dark">{{ task.title }}</a>
+            </h6>
+            <span class="badge {% if task.priority == 'HIGH' or task.priority == 'CRITICAL' %}bg-danger{% elif task.priority == 'MEDIUM' %}bg-warning text-dark{% else %}bg-info{% endif %}" style="font-size: 0.65rem;">
+                {{ task.priority }}
+            </span>
+        </div>
+        <p class="card-text text-muted small mb-3">{{ task.description|truncatewords:10 }}</p>
+        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+            <small class="text-muted"><i class="bi bi-clock"></i> {{ task.due_date|default:"No due date"|date:"M d" }}</small>
+            {% if task.assignee %}
+                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" title="{{ task.assignee.get_full_name|default:task.assignee.username }}" style="width: 25px; height: 25px; font-size: 0.75rem;">
+                    {{ task.assignee.username|make_list|first|upper }}
+                </div>
+            {% else %}
+                <div class="rounded-circle bg-light text-muted border d-flex align-items-center justify-content-center" title="Unassigned" style="width: 25px; height: 25px; font-size: 0.75rem;">
+                    <i class="bi bi-person"></i>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>

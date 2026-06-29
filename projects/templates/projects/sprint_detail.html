@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'projects:project_list' %}">Projects</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'projects:project_detail' project.pk %}">{{ project.name }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ sprint.name }}</li>
+  </ol>
+</nav>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2>{{ sprint.name }}</h2>
+        <p class="text-muted">{{ sprint.goal }}</p>
+        <div>
+            <span class="badge {% if sprint.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                {% if sprint.is_active %}Active{% else %}Inactive{% endif %}
+            </span>
+            <span class="ms-3 text-muted"><strong>Start:</strong> {{ sprint.start_date }}</span>
+            <span class="ms-3 text-muted"><strong>End:</strong> {{ sprint.end_date }}</span>
+        </div>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="card bg-light border-0">
+            <div class="card-body">
+                <h5 class="card-title">Sprint Progress</h5>
+                <div class="progress mb-2" style="height: 20px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ completion_percentage|floatformat:0 }}%;" aria-valuenow="{{ completion_percentage }}" aria-valuemin="0" aria-valuemax="100">{{ completion_percentage|floatformat:0 }}%</div>
+                </div>
+                <small class="text-muted">{{ completed_tasks }} of {{ total_tasks }} tasks completed</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4>Sprint Backlog</h4>
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Title</th>
+                        <th>Assignee</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td class="ps-4 fw-500"><a href="{% url 'tasks:task_detail' task.pk %}" class="text-decoration-none">{{ task.title }}</a></td>
+                        <td>{{ task.assignee.get_full_name|default:task.assignee.username|default:"Unassigned" }}</td>
+                        <td><span class="badge bg-{{ task.status|lower }}">{{ task.get_status_display }}</span></td>
+                        <td>
+                            <span class="badge {% if task.priority == 'HIGH' or task.priority == 'CRITICAL' %}bg-danger{% elif task.priority == 'MEDIUM' %}bg-warning text-dark{% else %}bg-info{% endif %}">
+                                {{ task.get_priority_display }}
+                            </span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <a href="{% url 'tasks:task_update' task.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">No tasks in this sprint.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-todo { background-color: #6c757d; color: white;}
+    .bg-in_progress { background-color: #0d6efd; color: white;}
+    .bg-review { background-color: #fd7e14; color: white;}
+    .bg-done { background-color: #198754; color: white;}
+    .bg-blocked { background-color: #dc3545; color: white;}
+    .fw-500 { font-weight: 500; }
+</style>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Projects</h2>
+    {% if user.is_admin or user.is_manager %}
+    <a href="{% url 'projects:project_create' %}" class="btn btn-primary">Create Project</a>
+    {% endif %}
+</div>
+
+<div class="card mb-4 border-0 shadow-sm">
+    <div class="card-body py-2">
+        <form method="get" class="d-flex">
+            <input type="text" name="q" class="form-control me-2" placeholder="Search projects by name or description..." value="{{ request.GET.q }}">
+            <button type="submit" class="btn btn-outline-primary">Search</button>
+        </form>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for project in projects %}
+    <div class="col">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title text-primary"><a href="{% url 'projects:project_detail' project.pk %}" class="text-decoration-none">{{ project.name }}</a></h5>
+                    <span class="badge bg-{{ project.status|lower }}">{{ project.get_status_display }}</span>
+                </div>
+                <p class="card-text text-muted small">{{ project.description|truncatewords:20 }}</p>
+                <div class="mt-3">
+                    <small class="text-muted d-block">Start: {{ project.start_date|default:"TBD" }}</small>
+                    <small class="text-muted d-block">End: {{ project.end_date|default:"TBD" }}</small>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-top-0 pt-0">
+                <a href="{% url 'projects:project_detail' project.pk %}" class="btn btn-outline-primary btn-sm w-100">View Project</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <h4 class="text-muted">No projects found.</h4>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+    .bg-planning { background-color: #6c757d; }
+    .bg-active { background-color: #198754; }
+    .bg-on_hold { background-color: #ffc107; color: #000; }
+    .bg-completed { background-color: #0d6efd; }
+    .bg-cancelled { background-color: #dc3545; }
+</style>
+{% endblock %}
